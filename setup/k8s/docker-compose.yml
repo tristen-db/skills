@@ -1,0 +1,28 @@
+# Docker Compose shortcut — the container without Kubernetes.
+#
+# For people who just want the single-container Spark 4.0 (local[*]) image
+# running locally without kind/minikube. Build and start with:
+#
+#     docker compose up --build
+#
+# Then open JupyterLab at http://localhost:8888 and, while a Spark job runs,
+# the Spark UI at http://localhost:4040.
+services:
+  spark-local:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: learning-spark-local:latest
+    container_name: spark-local
+    ports:
+      - "8888:8888"   # JupyterLab
+      - "4040:4040"   # Spark UI (active while a job runs)
+    # Mount a host directory to keep your notebooks and data across restarts.
+    volumes:
+      - ./workspace:/workspace/notebooks
+    # Laptop-scale limits, mirroring the Kubernetes manifest.
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G

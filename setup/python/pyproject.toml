@@ -1,0 +1,21 @@
+[project]
+name = "learning-spark-setup"
+version = "0.1.0"
+description = "Local Apache Spark 4.0 environment for Learning Spark, 3rd Edition (the Pythonic way)"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "pyspark==4.0.1",
+    "delta-spark==4.0.0",
+    "jupyterlab>=4.2",
+]
+
+[dependency-groups]
+# Optional developer tooling. Install with: uv sync --group dev
+dev = [
+    "ipython>=8.0",
+]
+
+[tool.uv]
+# Keep resolution reproducible across machines.
+package = false

@@ -1,0 +1,71 @@
+# Single-container Spark 4.0 (local[*] mode) on Kubernetes.
+#
+# One Deployment runs the image built from ./Dockerfile; one Service exposes
+# JupyterLab (8888) and the Spark UI (4040). This is a laptop-scale, local
+# development setup for kind/minikube — not a production or cluster-mode
+# Spark deployment.
+#
+# Resource requests/limits are sized for a laptop: 2 CPU / 4Gi.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-local
+  labels:
+    app: spark-local
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-local
+  template:
+    metadata:
+      labels:
+        app: spark-local
+    spec:
+      containers:
+        - name: spark-local
+          # Built and loaded locally (see README). Never pull from a registry
+          # for this local-dev image.
+          image: learning-spark-local:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: jupyter
+              containerPort: 8888
+            - name: spark-ui
+              containerPort: 4040
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8888
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8888
+            initialDelaySeconds: 30
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-local
+  labels:
+    app: spark-local
+spec:
+  selector:
+    app: spark-local
+  ports:
+    - name: jupyter
+      port: 8888
+      targetPort: 8888
+    - name: spark-ui
+      port: 4040
+      targetPort: 4040
